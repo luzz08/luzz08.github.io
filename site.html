@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Хоккайдора - Доставка еды</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="deeps.css">
+</head>
+<body>
+
+    <!-- Шапка -->
+    <header>
+        <div class="header-left">
+            <div class="icon-circle"> <img src="images/icons/moon.jpg" alt="Луна"></div>
+            <span>Тёмная тема</span>
+        </div>
+        
+        <div class="logo">
+            <div class="logo-icon"></div>
+            <span>ХОККАЙДОРА</span>
+        </div>
+
+        <div class="header-right">
+            <a href="#">ОТЗЫВЫ</a>
+            <div class="search-icon"> <img src="images/icons/search.jpg" alt="Лупа"></div>
+            <div id="login-area">
+                <button id="LOGINgit">Sign In GitHub</button>
+                <button id="LOGINgoogle">Sign In Google</button>
+            </div>
+        </div>
+        <div id="main-content" style="display: none;">
+            <div id="user-area" style="margin-bottom: 10px;">
+                <p>Вы вошли как: <strong id="user-name"></strong></p>
+                <button id="LOGOUTbtn">Выйти</button>
+            </div>
+    </header>
+
+    <!-- Главный баннер -->
+    <section class="hero">
+        <div class="hero-text">
+            Начните выбор<br>
+            и насладитесь паназиатской кухней<br>
+            прямо сейчас
+        </div>
+    </section>
+
+    <!-- Кнопки навигации -->
+    <div class="nav-buttons">
+        <button class="nav-btn">МЕНЮ</button>
+        <button class="nav-btn">ПОДАРОЧНЫЙ СЕРТИФИКАТ</button>
+        <button class="nav-btn">ДОСТАВКА</button>
+    </div>
+
+    <!-- Секция Вкусы Азии -->
+    <section class="container">
+        <h2 class="section-title">ВКУСЫ АЗИИ</h2>
+        <p class="section-subtitle">Выберите кухню</p>
+        
+        <div class="cuisine-grid">
+            <div class="cuisine-card">Китайская</div>
+            <div class="cuisine-card">Индийская</div>
+            <div class="cuisine-card">Корейская</div>
+            <div class="cuisine-card">Вьетнамская</div>
+            <div class="cuisine-card">Японская</div>
+            <div class="cuisine-card">Тайская</div>
+        </div>
+    </section>
+
+    <!-- Секция Популярные блюда -->
+    <section class="container popular-dishes">
+        <h2 class="section-title">ПОПУЛЯРНЫЕ БЛЮДА</h2>
+        <p class="section-subtitle">Хиты и новинки</p>
+
+        <div class="dishes-grid">
+            <!-- Карточка 1 -->
+            <div class="dish-card">
+                <div class="badge">ХИТ</div>
+                <div class="dish-img">
+                    <!-- Заглушка для изображения роллов -->
+                    <img src="images/products/filadelfia.jpg" alt="Филадельфия">
+                </div>
+                <div class="dish-info">
+                    <div>
+                        <div class="dish-name">Филадельфия ролл</div>
+                        <div class="dish-weight">8 шт</div>
+                    </div>
+                </div>
+                <div class="dish-price-row">
+                    <div class="price">289 ₽</div>
+                    <button class="add-btn">+</button>
+                </div>
+            </div>
+
+            <!-- Карточка 2 -->
+            <div class="dish-card">
+                <div class="badge">ХИТ</div>
+                <div class="dish-img">
+                    <img src="images/products/kalifornia.jpg" alt="Калифорния">
+                </div>
+                <div class="dish-info">
+                    <div>
+                        <div class="dish-name">Калифорния ролл</div>
+                        <div class="dish-weight">8 шт</div>
+                    </div>
+                </div>
+                <div class="dish-price-row">
+                    <div class="price">439 ₽</div>
+                    <button class="add-btn">+</button>
+                </div>
+            </div>
+
+            <!-- Карточка 3 -->
+            <div class="dish-card">
+                <div class="badge">ХИТ</div>
+                <div class="dish-img">
+                    <img src="images/products/kimpab.jpg" alt="Кимпаб">
+                </div>
+                <div class="dish-info">
+                    <div>
+                        <div class="dish-name">Кимпаб с ветчиной</div>
+                        <div class="dish-weight">8 шт</div>
+                    </div>
+                </div>
+                <div class="dish-price-row">
+                    <div class="price">399 ₽</div>
+                    <button class="add-btn">+</button>
+                </div>
+            </div>
+
+            <!-- Карточка 4 -->
+            <div class="dish-card">
+                <div class="badge new">НОВИНКА</div>
+                <div class="dish-img">
+                    <img src="images/products/samurai.jpg" alt="Самурай">
+                </div>
+                <div class="dish-info">
+                    <div>
+                        <div class="dish-name">Самурай ролл</div>
+                        <div class="dish-weight">8 шт</div>
+                    </div>
+                </div>
+                <div class="dish-price-row">
+                    <div class="price">469 ₽</div>
+                    <button class="add-btn">+</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Секция с приложением -->
+    <section class="container">
+        <div class="app-promo">
+            <div class="promo-graphic"></div>
+            
+            <div class="promo-content">
+                <div>
+                    <h2 class="promo-title">С приложением удобнее!</h2>
+                    <p class="promo-text">
+                        Господа, высокотехнологичная концепция общественного уклада прекрасно подходит для реализации анализа существующих паттернов поведения. Идейные соображения высшего порядка, а также социально-экономическое развитие однозначно определяет каждого участника как способного принимать собственные решения касаемо укрепления моральных ценностей.
+                    </p>
+                </div>
+                
+                <div class="promo-bottom">
+                    <div class="qr-code"></div>
+                    <div class="download-text">Скачайте<br>прямо<br>сейчас</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Футер -->
+    <footer>
+        <div class="container">
+            <div class="footer-links">
+                <a href="#">КОНТАКТЫ</a>
+                <a href="#">ПОЛИТИКА КОНФИДЕНЦИАЛЬНОСТИ</a>
+                <a href="#">КАРТА САЙТА</a>
+            </div>
+            
+            <div class="socials">
+                <div class="social-icon"> <img src="images/icons/tg.jpg" alt="Telegram"></div>
+                <div class="social-icon"> <img src="images/icons/vk.jpg" alt="VK"></div>
+                <div class="social-icon"> <img src="images/icons/ut.jpg" alt="YouTube"></div>
+            </div>
+            
+            <div class="copyright">luz08.github.io</div>
+        </div>
+    </footer>
+
+    <script type="module" src="./javadeeps.js"></script>
+
+</body>
+</html>
