@@ -451,3 +451,8 @@ footer {
     .dishes-grid { grid-template-columns: 1fr; }
     .footer-links { flex-direction: column; gap: 10px; }
 }
+.admin-form { display: flex; flex-direction: column; gap: 15px; background: #fff; padding: 30px; border-radius: 20px; box-shadow: var(--card-shadow); }
+.admin-input, .admin-select { width: 100%; padding: 12px; border: 1px solid #e2dcd8; border-radius: 10px; font-family: inherit; background: var(--bg-color); }
+.admin-input:focus, .admin-select:focus { outline: none; border-color: var(--dark-brown); }
+.admin-btn { background: var(--dark-brown); color: #fff; border: none; padding: 12px; border-radius: 30px; font-weight: 600; text-transform: uppercase; cursor: pointer; transition: 0.2s; }
+.admin-btn:hover { background: #514238; }
