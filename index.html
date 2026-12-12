@@ -13,9 +13,9 @@
     <div id="login-area">
         <h1>Авторизуйтесь</h1>
         <button id="LOGINgit">Sign In GitHub</button>
-        <button id="LOGINemail">Sign In Email</button>
+        <button id="LOGINemail">Войти по почте</button>
 
-        <div id="email-form">
+        <div id="email-form" style="display: none;">
             <input id="email-input" type="email" placeholder="Email" />
             <input id="password-input" type="password" placeholder="Пароль (мин. 6 символов)" />
             <div>
@@ -49,6 +49,14 @@
                         <h1>BMW M5</h1>
                         <div class="card">
                             <button class="btn-own">buy</button>
+                        </div>
+
+                        <!-- ===== Firestore: чтение и запись ===== -->
+                        <div id="firestore-block" style="margin-top: 30px;">
+                            <h2>Машины из Firestore</h2>
+                            <button id="ADDcar">Добавить тестовую машину</button>
+                            <button id="LOADcars">Загрузить список</button>
+                            <ul id="cars-list" style="list-style: none; padding: 0;"></ul>
                         </div>
                     </div>
                 </td>
