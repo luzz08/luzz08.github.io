@@ -46,5 +46,74 @@ body {
     border-radius: 25px;
 }
 #login-area {
+    margin: 255px 0px;
     text-align: center;
+}
+#email-form {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+#email-form input {
+    padding: 10px 15px;
+    width: 260px;
+    border: 2px solid #ccc;
+    border-radius: 25px;
+    background-color: #ccc;
+    color: rgb(121, 55, 55);
+    font-size: 15px;
+    outline: none;
+}
+#email-form input:focus {
+    border-color: rgb(87, 1, 1);
+}
+#EMAILlogin,
+#EMAILregister {
+    margin: 12px 0;
+    padding: 8px 35px;
+    color: #ccc;
+    background-color: rgb(143, 42, 76);
+    border: none;
+    border-radius: 25px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+#EMAILlogin:hover,
+#EMAILregister:hover {
+    background-color: rgb(94, 29, 65);
+}
+#email-error {
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: 600;
+    color: rgb(134, 23, 23);
+    margin-top: 10px;
+}
+#LOGINgit {
+    padding: 8px 35px;
+    color: #ccc;
+    background-color: rgb(121, 55, 55);
+    border: none;
+    border-radius: 25px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+#LOGINgit:hover {
+    background-color: rgb(87, 1, 1);
+}
+#LOGINemail {
+    padding: 8px 35px;
+    color: #ccc;
+    background-color: rgb(121, 55, 55);
+    border: none;
+    border-radius: 25px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+#LOGINemail:hover {
+    background-color: rgb(87, 1, 1);
 }

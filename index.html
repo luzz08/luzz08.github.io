@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Авторизация</title>
+    <link rel="icon" href="data:,">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -12,7 +13,17 @@
     <div id="login-area">
         <h1>Авторизуйтесь</h1>
         <button id="LOGINgit">Sign In GitHub</button>
-        <button id="LOGINgoogle">Sign In Google</button>
+        <button id="LOGINemail">Sign In Email</button>
+
+        <div id="email-form">
+            <input id="email-input" type="email" placeholder="Email" />
+            <input id="password-input" type="password" placeholder="Пароль (мин. 6 символов)" />
+            <div>
+                <button id="EMAILlogin">Войти</button>
+                <button id="EMAILregister">Зарегистрироваться</button>
+            </div>
+            <p id="email-error"></p>
+        </div>
     </div>
 
     <!-- виден только после входа -->

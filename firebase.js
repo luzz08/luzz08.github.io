@@ -3,11 +3,10 @@ import {
   getAuth,
   signInWithPopup,
   GithubAuthProvider,
-  GoogleAuthProvider,
   signOut,
   onAuthStateChanged,
-  linkWithCredential,
-  fetchSignInMethodsForEmail
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword
 } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
 
 const firebaseConfig = {
@@ -24,98 +23,120 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 
 const githubProvider = new GithubAuthProvider();
-const googleProvider = new GoogleAuthProvider();
 
-// ==== Универсальная функция входа с обработкой конфликта email ====
-async function signInWith(provider, providerName) {
+// ======== гит вход ========
+document.getElementById('LOGINgit').addEventListener('click', async () => {
   try {
-    const result = await signInWithPopup(auth, provider);
-    console.log(`${providerName} вход:`, result.user.displayName, result.user.email);
+    const result = await signInWithPopup(auth, githubProvider);
+    console.log("GitHub вход:", result.user.displayName, result.user.email);
   } catch (error) {
-    console.error(`${providerName} ошибка:`, error.code, error.message);
+    console.error("GitHub ошибка:", error.code, error.message);
+    alert(`Ошибка входа через GitHub: ${error.code || error.message}`);
+  }
+});
 
-    if (error.code === "auth/account-exists-with-different-credential") {
-      const email = error.customData?.email;
-      const pendingCred = error.customData?.credential;
+// ======== Вход по почте ========
+const emailForm = document.getElementById('email-form');
+const emailInput = document.getElementById('email-input');
+const passwordInput = document.getElementById('password-input');
+const emailLoginBtn = document.getElementById('EMAILlogin');
+const emailRegisterBtn = document.getElementById('EMAILregister');
+const emailToggleBtn = document.getElementById('LOGINemail');
+const emailError = document.getElementById('email-error');
 
-      if (!email || !pendingCred) {
-        alert("Не удалось получить данные для объединения аккаунтов.");
-        return;
-      }
+// Проверка что все элементы найдены
+console.log("Элементы формы:", {
+  emailForm: !!emailForm,
+  emailInput: !!emailInput,
+  passwordInput: !!passwordInput,
+  emailLoginBtn: !!emailLoginBtn,
+  emailRegisterBtn: !!emailRegisterBtn,
+  emailToggleBtn: !!emailToggleBtn,
+  emailError: !!emailError
+});
 
-      // Узнаём, каким провайдером изначально зарегистрирован email
-      let methods = [];
-      try {
-        methods = await fetchSignInMethodsForEmail(auth, email);
-      } catch (e) {
-        console.warn("fetchSignInMethodsForEmail не удался:", e);
-      }
+// Показать/скрыть форму email
+emailToggleBtn.addEventListener('click', () => {
+  emailForm.style.display = emailForm.style.display === 'none' ? 'flex' : 'none';
+});
 
-      let originalName = "другой способ";
-      let originalProvider = null;
-      if (methods.includes("google.com")) {
-        originalName = "Google";
-        originalProvider = googleProvider;
-      } else if (methods.includes("github.com")) {
-        originalName = "GitHub";
-        originalProvider = githubProvider;
-      }
-
-      if (!originalProvider) {
-        alert(
-          `Адрес ${email} уже используется другим способом входа (${methods.join(", ") || "неизвестно"}).\n` +
-          `Автоматически объединить не удалось — войдите тем способом, которым регистрировались.`
-        );
-        return;
-      }
-
-      const ok = confirm(
-        `Адрес ${email} уже зарегистрирован через ${originalName}.\n\n` +
-        `Чтобы объединить аккаунты, сначала войдите через ${originalName}. Продолжить?`
-      );
-      if (!ok) return;
-
-      try {
-        // 1. Входим исходным провайдером
-        const originalResult = await signInWithPopup(auth, originalProvider);
-
-        // 2. Привязываем ожидающие учётные данные
-        await linkWithCredential(originalResult.user, pendingCred);
-
-        alert(`Готово! Аккаунты объединены. Теперь можно входить и через ${providerName}.`);
-        console.log("Объединение успешно:", originalResult.user.email);
-      } catch (mergeError) {
-        console.error("Ошибка объединения:", mergeError.code, mergeError.message);
-        alert(`Не удалось объединить аккаунты: ${mergeError.code || mergeError.message}`);
-      }
+// Вход
+emailLoginBtn.addEventListener('click', async () => {
+  console.log("Кнопка входа нажата");
+  const email = emailInput.value.trim();
+  const password = passwordInput.value;
+  console.log("Попытка входа:", email);
+  if (!email || !password) {
+    emailError.textContent = "Введите email и пароль.";
+    return;
+  }
+  try {
+    const result = await signInWithEmailAndPassword(auth, email, password);
+    console.log("Email вход:", result.user.email);
+    emailError.textContent = "";
+    emailForm.style.display = 'none';
+  } catch (error) {
+    console.error("Email ошибка входа:", error.code, error.message);
+    if (error.code === "auth/invalid-credential") {
+      emailError.textContent = "Неверный email или пароль.";
     } else {
-      alert(`Ошибка входа через ${providerName}: ${error.code || error.message}`);
+      emailError.textContent = `Ошибка входа: ${error.code || error.message}`;
     }
   }
-}
-
-// GitHub вход
-document.getElementById('LOGINgit').addEventListener('click', () => {
-  signInWith(githubProvider, "GitHub");
 });
 
-// Google вход
-document.getElementById('LOGINgoogle').addEventListener('click', () => {
-  signInWith(googleProvider, "Google");
+// Регистрация
+emailRegisterBtn.addEventListener('click', async () => {
+  const email = emailInput.value.trim();
+  const password = passwordInput.value;
+  if (!email || !password) {
+    emailError.textContent = "Введите email и пароль.";
+    return;
+  }
+  if (password.length < 6) {
+    emailError.textContent = "Пароль должен быть не короче 6 символов.";
+    return;
+  }
+  try {
+    const result = await createUserWithEmailAndPassword(auth, email, password);
+    console.log("Email регистрация:", result.user.email);
+    emailError.textContent = "";
+    emailForm.style.display = 'none';
+  } catch (error) {
+    console.error("Email ошибка регистрации:", error.code, error.message);
+    if (error.code === "auth/email-already-in-use") {
+      emailError.textContent = "Этот email уже зарегистрирован. Попробуйте войти.";
+    } else {
+      emailError.textContent = `Ошибка регистрации: ${error.code || error.message}`;
+    }
+  }
 });
 
-// Выход
+// ======== Выход ========
 document.getElementById('LOGOUTbtn').addEventListener('click', () => {
   signOut(auth)
     .then(() => console.log("Вы вышли из аккаунта"))
     .catch((error) => console.error("Ошибка выхода:", error));
 });
 
-// Отслеживание состояния входа
+// ======== Отслеживание состояния входа ========
 onAuthStateChanged(auth, (user) => {
+  console.log("onAuthStateChanged:", user ? user.email : "нет пользователя");
+
   const loginArea = document.getElementById('login-area');
   const mainContent = document.getElementById('main-content');
   const userName = document.getElementById('user-name');
+
+  console.log("Элементы интерфейса:", {
+    loginArea: !!loginArea,
+    mainContent: !!mainContent,
+    userName: !!userName
+  });
+
+  if (!loginArea || !mainContent || !userName) {
+    console.error("Не найдены элементы интерфейса! Проверьте id в HTML.");
+    return;
+  }
 
   if (user) {
     loginArea.style.display = 'none';
