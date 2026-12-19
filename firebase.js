@@ -13,7 +13,7 @@ import {
 
 const firebaseConfig = {
   apiKey: "AIzaSyDLobcX1w4HeIvIMzme37KpCKUVEPQ6ajE",
-  authDomain: "https://firebaseapp.com",
+  authDomain: "sitemdk-7beab.firebaseapp.com",
   projectId: "sitemdk-7beab",
   storageBucket: "sitemdk-7beab.firebasestorage.app",
   messagingSenderId: "1087058702653",
@@ -109,47 +109,49 @@ document.getElementById('LOGOUTbtn').addEventListener('click', () => {
 const pushStatus = document.getElementById('push-status');
 
 async function enablePush() {
-  if (!('serviceWorker' in navigator) || !('Notification' in window)) {
-    pushStatus.textContent = "Браузер не поддерживает push-уведомления.";
-    return;
-  }
-  try {
-    const registration = await navigator.serviceWorker.register('./firebase-messaging-sw.js');
-    console.log("Service Worker зарегистрирован:", registration);
-
-    const permission = await Notification.requestPermission();
-    if (permission !== 'granted') {
-      pushStatus.textContent = "Вы отклонили уведомления.";
+    if (!('serviceWorker' in navigator) || !('Notification' in window)) {
+      pushStatus.textContent = "Браузер не поддерживает push-уведомления.";
       return;
     }
-
-    const token = await getToken(messaging, {
-      vapidKey: VAPID_PUBLIC_KEY,
-      serviceWorkerRegistration: registration
-    });
-
-    if (!token) {
-      pushStatus.textContent = "Не удалось получить токен.";
-      return;
+    try {
+      // 1. Сразу запрашиваем разрешение, пока жест клика активен!
+      const permission = await Notification.requestPermission();
+      if (permission !== 'granted') {
+        pushStatus.textContent = "Вы отклонили уведомления.";
+        return;
+      }
+  
+      // 2. Только после этого регистрируем Service Worker
+      const registration = await navigator.serviceWorker.register('./firebase-messaging-sw.js');
+      console.log("Service Worker зарегистрирован:", registration);
+  
+      const token = await getToken(messaging, {
+        vapidKey: VAPID_PUBLIC_KEY,
+        serviceWorkerRegistration: registration
+      });
+  
+      if (!token) {
+        pushStatus.textContent = "Не удалось получить токен.";
+        return;
+      }
+  
+      console.log("FCM Token:", token);
+      pushStatus.textContent = "Токен получен: " + token.slice(0, 20) + "...";
+  
+      const user = auth.currentUser;
+      if (user) {
+        await setDoc(doc(db, "users", user.uid), {
+          pushToken: token,
+          email: user.email || null,
+          updatedAt: new Date()
+        }, { merge: true });
+        pushStatus.textContent += " | Токен сохранён в Firestore.";
+      }
+    } catch (err) {
+      console.error("Ошибка push:", err);
+      pushStatus.textContent = "Ошибка: " + (err.message || err);
     }
-
-    console.log("FCM Token:", token);
-    pushStatus.textContent = "Токен получен: " + token.slice(0, 20) + "...";
-
-    const user = auth.currentUser;
-    if (user) {
-      await setDoc(doc(db, "users", user.uid), {
-        pushToken: token,
-        email: user.email || null,
-        updatedAt: new Date()
-      }, { merge: true });
-      pushStatus.textContent += " | Токен сохранён в Firestore.";
-    }
-  } catch (err) {
-    console.error("Ошибка push:", err);
-    pushStatus.textContent = "Ошибка: " + (err.message || err);
   }
-}
 
 document.getElementById('ENABLEpush').addEventListener('click', enablePush);
 
@@ -169,12 +171,18 @@ document.getElementById('TESTpush').addEventListener('click', async () => {
   }
 });
 
-onMessage(messaging, (payload) => {
-  console.log("Сообщение в foreground:", payload);
-  const title = payload.notification?.title || "Новое уведомление";
-  const body = payload.notification?.body || "";
-  new Notification(title, { body, icon: "./icon.png" });
-});
+onMessage(messaging, async (payload) => {
+    console.log("Сообщение в foreground:", payload);
+    const title = payload.notification?.title || "Новое уведомление";
+    const body = payload.notification?.body || "";
+    
+    const reg = await navigator.serviceWorker.getRegistration();
+    if (reg) {
+      reg.showNotification(title, { body, icon: "./icon.png" });
+    } else {
+      console.log("Service Worker не найден для вывода уведомления.");
+    }
+  });
 
 // ======== Отслеживание состояния входа ========
 onAuthStateChanged(auth, (user) => {
