@@ -1,4 +1,4 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
+import { initializeApp } from "https://gstatic.com";
 import {
   getAuth,
   signInWithPopup,
@@ -7,7 +7,7 @@ import {
   onAuthStateChanged,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword
-} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+} from "https://gstatic.com";
 import {
   getFirestore,
   collection,
@@ -15,16 +15,16 @@ import {
   getDocs,
   doc,
   setDoc
-} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+} from "https://gstatic.com";
 import {
   getMessaging,
   getToken,
   onMessage
-} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-messaging.js";
+} from "https://gstatic.com";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDLobcX1w4HeIvIMzme37KpCKUVEPQ6ajE",
-  authDomain: "sitemdk-7beab.firebaseapp.com",
+  authDomain: "https://firebaseapp.com",
   projectId: "sitemdk-7beab",
   storageBucket: "sitemdk-7beab.firebasestorage.app",
   messagingSenderId: "1087058702653",
@@ -32,8 +32,7 @@ const firebaseConfig = {
   measurementId: "G-808LYD3455"
 };
 
-// ⚠️ ВСТАВЬТЕ СЮДА ВАШ ПУБЛИЧНЫЙ VAPID КЛЮЧ из Web Push certificates
-const VAPID_PUBLIC_KEY = "ВСТАВЬТЕ_СЮДА_ПУБЛИЧНЫЙ_VAPID_КЛЮЧ";
+const VAPID_PUBLIC_KEY = "BGuz9u1FT7nWyHIdZctogMkvTM074XOwydVduvqR2c1NRYfScWrISdMf5WIbVaUX2tKvoTfLtlriYKqSxhdOFlE";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -42,7 +41,7 @@ const messaging = getMessaging(app);
 
 const githubProvider = new GithubAuthProvider();
 
-// ======== гит вход ========
+// ======== Вход через GitHub ========
 document.getElementById('LOGINgit').addEventListener('click', async () => {
   try {
     const result = await signInWithPopup(auth, githubProvider);
@@ -125,9 +124,12 @@ async function enablePush() {
     pushStatus.textContent = "Браузер не поддерживает push-уведомления.";
     return;
   }
+
   try {
-    const registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
-    console.log("Service Worker зарегистрирован:", registration);
+    // Подключаем второй JS-файл как Service Worker
+    const registration = await navigator.serviceWorker.register('./firebase-messaging-sw.js');
+    await navigator.serviceWorker.ready;
+    console.log("Service Worker подключён:", registration);
 
     const permission = await Notification.requestPermission();
     if (permission !== 'granted') {
@@ -145,10 +147,9 @@ async function enablePush() {
       return;
     }
 
-    console.log("FCM Token:", token);
+    console.log("FCM TOKEN:", token);
     pushStatus.textContent = "Токен получен: " + token.slice(0, 20) + "...";
 
-    // Сохраняем токен в Firestore под текущим пользователем
     const user = auth.currentUser;
     if (user) {
       await setDoc(doc(db, "users", user.uid), {
@@ -156,7 +157,7 @@ async function enablePush() {
         email: user.email || null,
         updatedAt: new Date()
       }, { merge: true });
-      pushStatus.textContent += " | Токен сохранён в Firestore.";
+      pushStatus.textContent += " | Сохранён в Firestore.";
     }
   } catch (err) {
     console.error("Ошибка push:", err);
@@ -166,27 +167,24 @@ async function enablePush() {
 
 document.getElementById('ENABLEpush').addEventListener('click', enablePush);
 
-// Тест: отправляем локальное уведомление (без сервера)
 document.getElementById('TESTpush').addEventListener('click', async () => {
   if (Notification.permission !== 'granted') {
-    pushStatus.textContent = "Сначала включите push-уведомления.";
+    pushStatus.textContent = "Сначала нажми «Включить push-уведомления».";
     return;
   }
-  const reg = await navigator.serviceWorker.getRegistration();
+  const reg = await navigator.serviceWorker.getRegistration('./firebase-messaging-sw.js');
   if (reg) {
     reg.showNotification("Тестовое уведомление", {
-      body: "Это локальное тестовое уведомление (без сервера).",
-      icon: "/icon.png"
+      body: "Всё работает! Уведомление отправлено через Service Worker."
     });
   }
 });
 
-// Push в foreground
 onMessage(messaging, (payload) => {
-  console.log("Сообщение в foreground:", payload);
+  console.log("Сообщение при открытой вкладке:", payload);
   const title = payload.notification?.title || "Новое уведомление";
   const body = payload.notification?.body || "";
-  new Notification(title, { body, icon: "/icon.png" });
+  new Notification(title, { body });
 });
 
 // ======== Отслеживание состояния входа ========
@@ -195,10 +193,7 @@ onAuthStateChanged(auth, (user) => {
   const mainContent = document.getElementById('main-content');
   const userName = document.getElementById('user-name');
 
-  if (!loginArea || !mainContent || !userName) {
-    console.error("Не найдены элементы интерфейса!");
-    return;
-  }
+  if (!loginArea || !mainContent || !userName) return;
 
   if (user) {
     loginArea.style.display = 'none';
@@ -210,7 +205,7 @@ onAuthStateChanged(auth, (user) => {
   }
 });
 
-// ======== Firestore (пример из старого кода) ========
+// ======== Firestore ========
 document.getElementById('ADDcar')?.addEventListener('click', async () => {
   try {
     const docRef = await addDoc(collection(db, "cars"), {
