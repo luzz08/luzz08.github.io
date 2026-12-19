@@ -8,6 +8,19 @@ import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword
 } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  getDocs,
+  doc,
+  setDoc
+} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+import {
+  getMessaging,
+  getToken,
+  onMessage
+} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-messaging.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDLobcX1w4HeIvIMzme37KpCKUVEPQ6ajE",
@@ -19,8 +32,13 @@ const firebaseConfig = {
   measurementId: "G-808LYD3455"
 };
 
+// ⚠️ ВСТАВЬТЕ СЮДА ВАШ ПУБЛИЧНЫЙ VAPID КЛЮЧ из Web Push certificates
+const VAPID_PUBLIC_KEY = "ВСТАВЬТЕ_СЮДА_ПУБЛИЧНЫЙ_VAPID_КЛЮЧ";
+
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
+const db = getFirestore(app);
+const messaging = getMessaging(app);
 
 const githubProvider = new GithubAuthProvider();
 
@@ -44,28 +62,13 @@ const emailRegisterBtn = document.getElementById('EMAILregister');
 const emailToggleBtn = document.getElementById('LOGINemail');
 const emailError = document.getElementById('email-error');
 
-// Проверка что все элементы найдены
-console.log("Элементы формы:", {
-  emailForm: !!emailForm,
-  emailInput: !!emailInput,
-  passwordInput: !!passwordInput,
-  emailLoginBtn: !!emailLoginBtn,
-  emailRegisterBtn: !!emailRegisterBtn,
-  emailToggleBtn: !!emailToggleBtn,
-  emailError: !!emailError
-});
-
-// Показать/скрыть форму email
 emailToggleBtn.addEventListener('click', () => {
   emailForm.style.display = emailForm.style.display === 'none' ? 'flex' : 'none';
 });
 
-// Вход
 emailLoginBtn.addEventListener('click', async () => {
-  console.log("Кнопка входа нажата");
   const email = emailInput.value.trim();
   const password = passwordInput.value;
-  console.log("Попытка входа:", email);
   if (!email || !password) {
     emailError.textContent = "Введите email и пароль.";
     return;
@@ -77,15 +80,12 @@ emailLoginBtn.addEventListener('click', async () => {
     emailForm.style.display = 'none';
   } catch (error) {
     console.error("Email ошибка входа:", error.code, error.message);
-    if (error.code === "auth/invalid-credential") {
-      emailError.textContent = "Неверный email или пароль.";
-    } else {
-      emailError.textContent = `Ошибка входа: ${error.code || error.message}`;
-    }
+    emailError.textContent = error.code === "auth/invalid-credential"
+      ? "Неверный email или пароль."
+      : `Ошибка входа: ${error.code || error.message}`;
   }
 });
 
-// Регистрация
 emailRegisterBtn.addEventListener('click', async () => {
   const email = emailInput.value.trim();
   const password = passwordInput.value;
@@ -104,11 +104,9 @@ emailRegisterBtn.addEventListener('click', async () => {
     emailForm.style.display = 'none';
   } catch (error) {
     console.error("Email ошибка регистрации:", error.code, error.message);
-    if (error.code === "auth/email-already-in-use") {
-      emailError.textContent = "Этот email уже зарегистрирован. Попробуйте войти.";
-    } else {
-      emailError.textContent = `Ошибка регистрации: ${error.code || error.message}`;
-    }
+    emailError.textContent = error.code === "auth/email-already-in-use"
+      ? "Этот email уже зарегистрирован. Попробуйте войти."
+      : `Ошибка регистрации: ${error.code || error.message}`;
   }
 });
 
@@ -119,22 +117,86 @@ document.getElementById('LOGOUTbtn').addEventListener('click', () => {
     .catch((error) => console.error("Ошибка выхода:", error));
 });
 
+// ======== Push-уведомления ========
+const pushStatus = document.getElementById('push-status');
+
+async function enablePush() {
+  if (!('serviceWorker' in navigator) || !('Notification' in window)) {
+    pushStatus.textContent = "Браузер не поддерживает push-уведомления.";
+    return;
+  }
+  try {
+    const registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
+    console.log("Service Worker зарегистрирован:", registration);
+
+    const permission = await Notification.requestPermission();
+    if (permission !== 'granted') {
+      pushStatus.textContent = "Вы отклонили уведомления.";
+      return;
+    }
+
+    const token = await getToken(messaging, {
+      vapidKey: VAPID_PUBLIC_KEY,
+      serviceWorkerRegistration: registration
+    });
+
+    if (!token) {
+      pushStatus.textContent = "Не удалось получить токен.";
+      return;
+    }
+
+    console.log("FCM Token:", token);
+    pushStatus.textContent = "Токен получен: " + token.slice(0, 20) + "...";
+
+    // Сохраняем токен в Firestore под текущим пользователем
+    const user = auth.currentUser;
+    if (user) {
+      await setDoc(doc(db, "users", user.uid), {
+        pushToken: token,
+        email: user.email || null,
+        updatedAt: new Date()
+      }, { merge: true });
+      pushStatus.textContent += " | Токен сохранён в Firestore.";
+    }
+  } catch (err) {
+    console.error("Ошибка push:", err);
+    pushStatus.textContent = "Ошибка: " + (err.message || err);
+  }
+}
+
+document.getElementById('ENABLEpush').addEventListener('click', enablePush);
+
+// Тест: отправляем локальное уведомление (без сервера)
+document.getElementById('TESTpush').addEventListener('click', async () => {
+  if (Notification.permission !== 'granted') {
+    pushStatus.textContent = "Сначала включите push-уведомления.";
+    return;
+  }
+  const reg = await navigator.serviceWorker.getRegistration();
+  if (reg) {
+    reg.showNotification("Тестовое уведомление", {
+      body: "Это локальное тестовое уведомление (без сервера).",
+      icon: "/icon.png"
+    });
+  }
+});
+
+// Push в foreground
+onMessage(messaging, (payload) => {
+  console.log("Сообщение в foreground:", payload);
+  const title = payload.notification?.title || "Новое уведомление";
+  const body = payload.notification?.body || "";
+  new Notification(title, { body, icon: "/icon.png" });
+});
+
 // ======== Отслеживание состояния входа ========
 onAuthStateChanged(auth, (user) => {
-  console.log("onAuthStateChanged:", user ? user.email : "нет пользователя");
-
   const loginArea = document.getElementById('login-area');
   const mainContent = document.getElementById('main-content');
   const userName = document.getElementById('user-name');
 
-  console.log("Элементы интерфейса:", {
-    loginArea: !!loginArea,
-    mainContent: !!mainContent,
-    userName: !!userName
-  });
-
   if (!loginArea || !mainContent || !userName) {
-    console.error("Не найдены элементы интерфейса! Проверьте id в HTML.");
+    console.error("Не найдены элементы интерфейса!");
     return;
   }
 
@@ -146,4 +208,29 @@ onAuthStateChanged(auth, (user) => {
     loginArea.style.display = 'block';
     mainContent.style.display = 'none';
   }
+});
+
+// ======== Firestore (пример из старого кода) ========
+document.getElementById('ADDcar')?.addEventListener('click', async () => {
+  try {
+    const docRef = await addDoc(collection(db, "cars"), {
+      name: "BMW M5",
+      year: 2024,
+      createdAt: new Date()
+    });
+    console.log("Добавлена машина, ID:", docRef.id);
+  } catch (e) {
+    console.error("Ошибка добавления:", e);
+  }
+});
+
+document.getElementById('LOADcars')?.addEventListener('click', async () => {
+  const list = document.getElementById('cars-list');
+  list.innerHTML = "";
+  const snap = await getDocs(collection(db, "cars"));
+  snap.forEach(d => {
+    const li = document.createElement('li');
+    li.textContent = `${d.data().name} (${d.data().year})`;
+    list.appendChild(li);
+  });
 });
