@@ -1,26 +1,9 @@
-import { initializeApp } from "https://gstatic.com";
-import {
-  getAuth,
-  signInWithPopup,
-  GithubAuthProvider,
-  signOut,
-  onAuthStateChanged,
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword
-} from "https://gstatic.com";
-import {
-  getFirestore,
-  collection,
-  addDoc,
-  getDocs,
-  doc,
-  setDoc
-} from "https://gstatic.com";
-import {
-  getMessaging,
-  getToken,
-  onMessage
-} from "https://gstatic.com";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
+import { getAuth, GithubAuthProvider , onAuthStateChanged , signOut, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
+import { getMessaging, getToken,   onMessage} from "https://www.gstatic.com/firebasejs/13.1.0/firebase-messaging.js";
+import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-database.js";
+import { getFirestore } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
+
 
 const firebaseConfig = {
   apiKey: "AIzaSyDLobcX1w4HeIvIMzme37KpCKUVEPQ6ajE",
