@@ -1,5 +1,9 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
-import { getAuth, GithubAuthProvider , onAuthStateChanged , signOut, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
+import {
+    getAuth, GithubAuthProvider, onAuthStateChanged, signOut,
+    GoogleAuthProvider, signInWithPopup,
+    signInWithEmailAndPassword, createUserWithEmailAndPassword
+  } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
 import { getMessaging, getToken,   onMessage} from "https://www.gstatic.com/firebasejs/13.1.0/firebase-messaging.js";
 import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-database.js";
 import { getFirestore } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
